@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { createCipherServer } from "../index.js";
 import { normalizePlayerUrl } from "../src/player.js";
+import { _resetSpotifyTokenCacheForTest, parseEmbedSession } from "../src/spotifyToken.js";
 
 let server;
 let baseUrl;
@@ -79,4 +80,24 @@ test("POST /get_sts, /decrypt_signature, and /resolve_url solve live YouTube pla
     const resolved = new URL(resolveData.resolved_url);
     assert.equal(resolved.searchParams.get("sig"), decData.decrypted_signature);
     assert.equal(resolved.searchParams.get("n"), decData.decrypted_n_sig);
+});
+
+test("parseEmbedSession validates Spotify embed __NEXT_DATA__ JSON", () => {
+    const html = '<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"state":{"settings":{"session":{"accessToken":"BQCtest123","accessTokenExpirationTimestampMs":1999999999000,"isAnonymous":true}}}}}}</script>';
+    const parsed = parseEmbedSession(html);
+    assert.equal(parsed.accessToken, "BQCtest123");
+    assert.equal(parsed.accessTokenExpirationTimestampMs, 1999999999000);
+    assert.equal(parsed.isAnonymous, true);
+    assert.throws(() => parseEmbedSession("<html><body>no token</body></html>"));
+});
+
+test("GET /spotify/token returns valid anonymous Spotify session token", async () => {
+    _resetSpotifyTokenCacheForTest();
+    const res = await fetch(`${baseUrl}/spotify/token`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(typeof data.accessToken, "string");
+    assert.ok(data.accessToken.length > 20);
+    assert.equal(typeof data.accessTokenExpirationTimestampMs, "number");
+    assert.ok(data.accessTokenExpirationTimestampMs > Date.now());
 });

@@ -1,6 +1,7 @@
 import http from "node:http";
 import { extractSts, getPlayerScript, initPlayerCache } from "./src/player.js";
 import { getSolverStats, solveChallenges } from "./src/solver.js";
+import { getSpotifyAnonymousToken } from "./src/spotifyToken.js";
 
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT || 8001);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -52,8 +53,17 @@ export function createCipherServer() {
                 uptimeSec: Math.floor((Date.now() - STARTED_AT) / 1000),
                 authEnabled: Boolean(API_TOKEN),
                 ...getSolverStats(),
-                endpoints: ["/health", "/get_sts", "/decrypt_signature", "/resolve_url"],
+                endpoints: ["/health", "/spotify/token", "/get_sts", "/decrypt_signature", "/resolve_url"],
             });
+        }
+
+        if (req.method === "GET" && pathname === "/spotify/token") {
+            try {
+                const token = await getSpotifyAnonymousToken();
+                return sendJson(res, 200, token);
+            } catch (err) {
+                return sendJson(res, 502, { error: err instanceof Error ? err.message : String(err) });
+            }
         }
 
         if (req.method !== "POST") {

@@ -4,6 +4,7 @@ Self-hosted YouTube signature & `n`-parameter deciphering server built in pure N
 
 ## Endpoints
 - `GET /` & `GET /health` — Server status & cache metrics
+- `GET /spotify/token` — Anonymous Spotify session token endpoint for LavaSrc (`customTokenEndpoint`)
 - `POST /get_sts` — Extract signature timestamp (`sts`) from YouTube player script
 - `POST /decrypt_signature` — Decrypt `encrypted_signature` and `n_param`
 - `POST /resolve_url` — Return resolved stream URL with deciphered `sig` and `n` parameters
