@@ -23,3 +23,7 @@ npm start
 ```bash
 npm test
 ```
+
+## Author & License
+- Author: **Mahendra (OrixNode)**
+- License: [MIT](./LICENSE) (bundled `vendor/yt.solver.*` from `yt-dlp/ejs` under Unlicense)

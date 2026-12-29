@@ -2,6 +2,8 @@
   "name": "orix-cipher",
   "version": "1.0.0",
   "private": false,
+  "author": "Mahendra (OrixNode)",
+  "license": "MIT",
   "description": "Self-hosted YouTube signature & n-parameter cipher server for OrixLink / Lavalink v4 (zero external dependencies).",
   "type": "module",
   "main": "index.js",
